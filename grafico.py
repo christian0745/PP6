@@ -8,19 +8,21 @@ s_offset = 0.01 # kPa
 s_ambiente = 0.5 # kPa
 
 data = DataFrame({
-    "T": [49, 51, 52.2, 52.2,
-          54, 56.2, 56.4, 55.6,
-          59.4, 60.6, 60.2, 59.8,
-          64.6, 64.6, 65.2, 65.4, 65.6,
+    "T": [52.2, 52.2,
+          56.2, 56.4, 55.6,
+          59.4, 59.8, 60.6, 60.2, 
+          64.6, 64.6, 
+          65.2, 65.4, 65.6,
           70.2, 70.2, 69.8, 70.2, 69.6,
-          76.6, 74.6, 76.2, 76.8, 76.0,
+          76.6, 76.4, 76.2, 76.8, 76.0,
           80.2, 80.4, 80.2, 80.6, 79.8,
           84.8, 84.8, 84.6, 84.6, 84.6,
           89.4, 89.4, 89.4, 89.2, 89.6, 89.4], # °C
-    "P": [-96.08, -95.11, -94.62, -94.13,
-          -93.19, -91.35, -91.56, -92.03,
-          -88.77, -87.96, -88.36, -88.83,
-          -85.16, -85.13, -84.96, -83.29, -83.63,
+    "P": [-94.62, -94.13,
+          -91.35, -91.56, -92.03,
+          -88.77, -88.83, -87.96, -88.36,
+          -85.16, -85.13, 
+          -84.96, -83.29, -83.63,
           -78.68, -77.39, -78.40, -78.28, -78.90,
           -69.74, -69.94, -70.05, -67.91, -70.12,
           -62.91, -61.90, -60.90, -62.30, -63.74,
@@ -29,9 +31,6 @@ data = DataFrame({
 })
 
 data["P"] = data["P"] + P_0
-
-data = data[~data["T"].isin([49, 54])] # scarto i dati che distano un po' dai "mucchietti"
-# in maniera completamente arbitraria, poi andrà visto un criterio un po' più rigoroso
 
 fig, ax = plt.subplots()
 ax.grid(True)
@@ -49,9 +48,9 @@ mean_values = DataFrame({
 })
 
 # costruisce i range di valori che mi interessano dati gli step
-steps = [0, 3, 3, 4, 5, 5, 5, 5, 5, 6]
+steps = [0, 2, 3, 4, 2, 3, 5, 5, 5, 5, 6]
 ranges = []
-for k in range(1, 10+1):
+for k in range(1, 12):
     ranges.append(int(np.sum(steps[:k])))
 # fa la media e la dispersione dei valori nei vari range per ottenere "singoli punti"...
 # ...sarà giusto?
