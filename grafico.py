@@ -56,7 +56,8 @@ for k in range(1, 12):
 # ...sarà giusto?
 for i in range(len(ranges)-1):
     val = data[ranges[i]: ranges[i+1]]
-    mean_values.loc[i] = [val.mean()["T"], val.std(ddof=1)["T"], val.mean()["P"], val.std(ddof=1)["P"]]
+    mean_values.loc[i] = [val.mean()["T"], np.sqrt(0.2**2 + val.std(ddof=1)["T"]**2), 
+                          val.mean()["P"], np.sqrt(0.01**2 + val.std(ddof=1)["P"]**2)]
 
 print(mean_values)
 

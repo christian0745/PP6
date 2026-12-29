@@ -32,23 +32,23 @@ p_mis = [[-94.62, -94.13],
 
 sT_str = 0.02              # incertezza strumentale su T [K]
 sp_str = 0.01              # incertezza strumentale su p [kPa]
-off_T, u_off_T = -273.15, 0.2    # convenzione: valore = misura - off  ->  T[K] = T[°C] + 273.15
-off_p, u_off_p = -107, 0         # p assoluta = misura + 107 kPa
+off_T, u_off_T = 273.15, 0.2    # convenzione: valore = misura - off  ->  T[K] = T[°C] + 273.15
+off_p, u_off_p = 99.5+7.88, 0.5         # p assoluta = misura + 107 kPa
 
-def media_e_inc(mis, s_str, off, u_off):
-    media   = np.array([np.mean(r) for r in mis]) - off                       # correzione dell'offset
+def media_e_inc(mis, s_str, off):
+    media   = np.array([np.mean(r) for r in mis]) + off                       # correzione dell'offset
     s_media = np.array([np.std(r, ddof=1) / np.sqrt(len(r)) for r in mis])    # incertezza sulla media
-    return media, np.sqrt(s_media**2 + s_str**2 + u_off**2)
+    return media, np.sqrt(s_media**2 + s_str**2)
 
-T, uT = media_e_inc(T_mis, sT_str, off_T, u_off_T)
-p, up = media_e_inc(p_mis, sp_str, off_p, u_off_p)
+T, uT = media_e_inc(T_mis, sT_str, off_T)
+p, up = media_e_inc(p_mis, sp_str, off_p)
 
 assert len(T) == len(p), "T_mis e p_mis devono avere lo stesso numero di punti"
 
 # Linearizzazione: ln p = ln C - (lambda*M/R) * (1/T)
 x0 = 0.0029                 # centraggio a mano (vicino alla media di 1/T)
-x  = 1 / T - x0
-ux = uT / T**2               # propagazione: |d(1/T)/dT| * uT
+x  = T - x0
+ux = uT              # propagazione: |d(1/T)/dT| * uT
 y  = np.log(p)
 uy = up / p                  # propagazione: |d(ln p)/dp| * up
 
