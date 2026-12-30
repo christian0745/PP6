@@ -4,24 +4,41 @@ from matplotlib import cm, pyplot as plt
 from scipy import integrate
 from scipy.optimize import curve_fit
 
-from vapore import x, ux, p, up, P_0
+from vapore import T, uT, p, up
 
 plt.style.use("seaborn-v0_8-ticks")
 
 def f(A,B,X):
     return A*np.exp(B*X)
 
-y = p - P_0
+
+x = 1/T
+y = p
+
+w = (y/up)**2 # pesi
+# media pesata per determinare l'offset x0
+# si fa questo per avere a e b "completamente" scorrelati
+x0 = np.sum(w*x)/np.sum(w) 
+
+x = x - x0
+ux = uT*(1/T**2)
+
+plt.errorbar(x, y, up, ux)
+plt.show()
+
+print(x)
+print(y)
+print(up)
 
 # prima iterazione (ux ignorato)
 p, cov = curve_fit(lambda X, A, B: f(A, B, X), x, y, sigma=up)
 a0 = p[0]; b0 = p[1]
 
 # propago l'incertezza di x su y
-uy = np.sqrt(up**2 + (f(a0*b0, b0, x)*ux    )**2)
+uy = np.sqrt(up**2 + (f(a0*b0, b0, x)*ux)**2)
 
 p0, cov = curve_fit(lambda X, A, B: f(A, B, X), x, y,
-                    p0=[23, -0.0126], sigma=uy, absolute_sigma=True)
+                    p0=(29, -5100), sigma=uy, absolute_sigma=True)
 s0 = np.sqrt(np.diag(cov))
 chi2_min = np.sum(((y - f(p0[0], p0[1], x)) / uy)**2)
 
@@ -179,7 +196,7 @@ plt.legend()
 plt.savefig("./immagini/dist_a.png")
 plt.show()
 
-residui = y - f(x, E_a, E_b)
+residui = y - f(E_a, E_b, x)
 chi2 = np.sum((residui / uy)**2)
 glib = len(x) - 2
 
@@ -192,8 +209,8 @@ ax.grid()
 ax.plot(range, f(E_a, E_b, range), '--', linewidth=2, label='fit')
 ax.errorbar(x, y, yerr=up, xerr=ux, ecolor='red', elinewidth=1, markersize=3, capsize=2,
               color='black', fmt='o', label="dati")
-ax.set_xlabel("$t$ [s]")
-ax.set_ylabel("$T - \\bar{T}$ [°C]")
+ax.set_xlabel("$T$ [K]")
+ax.set_ylabel("$P$ [kPa]")
 ax.legend()
 plt.savefig("./immagini/fit_exp.png")
 plt.show()
