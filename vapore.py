@@ -1,11 +1,14 @@
-
-
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.integrate as integrate
 from scipy import stats
 from scipy.optimize import curve_fit
 
+plt.style.use("seaborn-v0_8-ticks")
+
+# Costanti
+M = 18 # g/mol
+R = 8.314462618 # J/(K mol)
 
 # Dati
 # Misure ripetute: una lista per ogni punto, con più valori della stessa grandezza
@@ -37,7 +40,7 @@ off_p, u_off_p = 99.5+7.88, 0.5         # p assoluta = misura + 107 kPa
 
 def media_e_inc(mis, s_str, off):
     media   = np.array([np.mean(r) for r in mis]) + off                       # correzione dell'offset
-    s_media = np.array([np.std(r, ddof=1) / np.sqrt(len(r)) for r in mis])    # incertezza sulla media
+    s_media = np.array([np.std(r, ddof=1) for r in mis])    # incertezza sulla media
     return media, np.sqrt(s_media**2 + s_str**2)
 
 T, uT = media_e_inc(T_mis, sT_str, off_T)
@@ -47,8 +50,8 @@ assert len(T) == len(p), "T_mis e p_mis devono avere lo stesso numero di punti"
 
 # Linearizzazione: ln p = ln C - (lambda*M/R) * (1/T)
 x0 = 0.0029                 # centraggio a mano (vicino alla media di 1/T)
-x  = T - x0
-ux = uT              # propagazione: |d(1/T)/dT| * uT
+x  = 1/(T - x0)
+ux = uT*(1/T**2)              # propagazione: |d(1/T)/dT| * uT
 y  = np.log(p)
 uy = up / p                  # propagazione: |d(ln p)/dp| * up
 
@@ -64,7 +67,7 @@ def fit_lineare(x, y, sy):
     popt, pcov = curve_fit(modello, x, y, sigma=sy, absolute_sigma=True)
     m, c = popt
     sm, sc = np.sqrt(np.diag(pcov))
-    cov = pcov[0, 1]
+    cov = pcov[0][1]
     rho = cov / (sm * sc)
     return m, sm, c, sc, cov, rho
 
@@ -89,11 +92,18 @@ chi2 = np.sum(((y - modello(x, m, c)) / uy_new)**2)
 ndof = len(x) - 2
 print(f"chi2/ndof = {chi2:.2f}/{ndof}")
 
-xx = np.linspace(x.min(), x.max(), 200)
-plt.errorbar(x, y, yerr=uy_new, xerr=ux, fmt='o', label='dati')
-plt.plot(xx, modello(xx, m, c), label='fit')
-plt.xlabel('1/T - x0 [1/K]'); plt.ylabel('ln(p / kPa)')
-plt.legend(); plt.grid()
+lambda_ev = - (R/M) * m
+s_lambda_ev = (R/M) * sm
+print(f"lambda_ev = {lambda_ev} +- {s_lambda_ev}")
+
+plt.grid()
+xx = np.linspace(x.min(), x.max(), 10)
+plt.errorbar(x, y, yerr=uy_new, xerr=ux, fmt='o', c='black',capsize=2, elinewidth=2, markersize=5,
+             ecolor='red', label='dati')
+plt.plot(xx, modello(xx, m, c), label='fit', linewidth=2)
+plt.xlabel('$1/(T - x_0)$ [1/K]'); plt.ylabel('$\\log(p)$')
+plt.legend()
+plt.savefig("./immagini/fit_lin.png")
 plt.show()
 
 
